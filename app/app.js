@@ -83,7 +83,8 @@
     }).join("");
     paint(`<header class="brand"><img src="logo.png" alt="Família Renovada"><h1>${esc(S.title)}</h1>
       <p class="soft">${CHURCH}</p></header>
-      <h2>Quem é o seu personagem?</h2><nav class="list">${rows}</nav>`);
+      <h2>Quem é o seu personagem?</h2><nav class="list">${rows}</nav>
+      <h2>Direção</h2><nav class="list"><a href="#/roteiro/1"><b>Roteiro completo</b><span>todas as cenas</span></a></nav>`);
   }
 
   // Meta do dia: divide o que falta pelos dias até sexta; fica fixa até virar o dia
@@ -196,8 +197,11 @@
   }
 
   // ---------- roteiro ----------
+  // sem `id` é a visão da direção: mesmo roteiro, sem personagem destacado
   function reading(id, n) {
     const scene = S.scenes.find((s) => s.n === n) ?? S.scenes[0];
+    const base = id ? `#/${id}/roteiro` : "#/roteiro";
+    const next = S.scenes[S.scenes.indexOf(scene) + 1];
     const lines = [];
     const body = scene.items.map((it) => {
       if (it.type === "dir") return `<p class="act">(${esc(it.text)})</p>`;
@@ -207,9 +211,10 @@
       lines.push(it);
       return `<div class="say ${it.who.includes(id) ? "mine" : ""}" data-act="say" data-v="${lines.length - 1}"><div class="who">${esc(it.label)}</div><p>${text}</p></div>`;
     }).join("");
-    paint(`${top("#/" + id, "Início", "toque numa fala para ouvir")}
-      <div class="chips">${S.scenes.map((s) => `<a href="#/${id}/roteiro/${s.n}" ${s.n === scene.n ? 'aria-current="page"' : ""}>${s.n}</a>`).join("")}</div>
-      <h2>Cena ${scene.n}: ${esc(scene.title)}</h2><div class="script">${body}</div>`, {
+    paint(`${top(id ? "#/" + id : "#/escolher", "Início", "toque numa fala para ouvir")}
+      <div class="chips">${S.scenes.map((s) => `<a href="${base}/${s.n}" ${s.n === scene.n ? 'aria-current="page"' : ""}>${s.n}</a>`).join("")}</div>
+      <h2>Cena ${scene.n}: ${esc(scene.title)}</h2><div class="script">${body}</div>
+      ${next ? `<div class="row"><a class="btn" href="${base}/${next.n}">Próxima cena</a></div>` : ""}`, {
       say: (k) => { stop(); speak(C.spoken(lines[+k])); },
     });
   }
@@ -218,6 +223,7 @@
   function route() {
     stop();
     const [id, view, arg] = location.hash.replace(/^#\/?/, "").split("/");
+    if (id === "roteiro") return reading(null, +view);
     const who = charOf(id) ? id : !id && charOf(prefs.char) ? prefs.char : null;
     if (!who) return pick();
     if (view === "treino") return training(who, arg);
