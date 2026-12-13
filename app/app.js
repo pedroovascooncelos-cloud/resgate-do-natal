@@ -84,7 +84,7 @@
     paint(`<header class="brand"><img src="logo.png" alt="Família Renovada"><h1>${esc(S.title)}</h1>
       <p class="soft">${CHURCH}</p></header>
       <h2>Quem é o seu personagem?</h2><nav class="list">${rows}</nav>
-      <h2>Direção</h2><nav class="list"><a href="#/roteiro/1"><b>Roteiro completo</b><span>todas as cenas</span></a></nav>`);
+      <h2>Direção</h2><nav class="list"><a href="#/roteiro/0"><b>Roteiro completo</b><span>todas as cenas</span></a></nav>`);
   }
 
   // Meta do dia: divide o que falta pelos dias até sexta; fica fixa até virar o dia
@@ -93,14 +93,14 @@
     const days = Math.round((TARGET - today) / 864e5) + 1;
     if (days < 1 || days > 30) return [];
     const day = today.toDateString(), box = boxOf(id);
-    let goal = load("goal:" + id, null);
+    let goal = load("goal2:" + id, null);
     if (!goal || goal.day !== day) {
-      const weak = unitsOf(id).filter((u) => (box[u.id] || 0) < 2);
+      const weak = C.studyOrder(unitsOf(id)).filter((u) => (box[u.id] || 0) < 2);
       goal = { day, ids: weak.slice(0, Math.ceil(weak.length / days)).map((u) => u.id) };
-      store("goal:" + id, goal);
+      store("goal2:" + id, goal);
     }
     const ids = new Set(goal.ids);
-    return unitsOf(id).filter((u) => ids.has(u.id) && (box[u.id] || 0) < 2);
+    return C.studyOrder(unitsOf(id)).filter((u) => ids.has(u.id) && (box[u.id] || 0) < 2);
   }
 
   // ---------- tela do personagem ----------
@@ -132,7 +132,7 @@
   function training(id, which) {
     const units = unitsOf(id);
     let box = boxOf(id);
-    const weak = units.filter((u) => (box[u.id] || 0) < 2);
+    const weak = C.studyOrder(units).filter((u) => (box[u.id] || 0) < 2);
     const list = which === "meta" ? dailyGoal(id)
       : which === "falta" ? (weak.length ? weak : units)
       : which === "tudo" ? units

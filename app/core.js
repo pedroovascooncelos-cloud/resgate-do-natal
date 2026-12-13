@@ -43,8 +43,9 @@
 
   function trainingUnits(script, charId) {
     const units = [];
+    let prev = null;
     for (const scene of script.scenes) {
-      let prev = null;
+      if (!scene.continues) prev = null; // cena que emenda na anterior mantém a deixa
       for (const item of scene.items) {
         if (item.type !== "line") continue;
         const text = spoken(item);
@@ -69,6 +70,9 @@
     return units;
   }
 
+  // Ordem de estudo: a cena 0 (improviso) fica por último
+  const studyOrder = (units) => [...units.filter((u) => u.scene > 0), ...units.filter((u) => u.scene === 0)];
+
   const initials = (text) =>
     text.replace(/(\p{L})(\p{L}*)/gu, (m, a, b) => a + "_".repeat(Math.min(b.length, 6)));
 
@@ -91,7 +95,7 @@
   }
 
   const Core = {
-    spoken, directions, chunk, trainingUnits, initials, mastery, applyResult,
+    spoken, directions, chunk, trainingUnits, studyOrder, initials, mastery, applyResult,
   };
   if (typeof module !== "undefined") module.exports = Core;
   else root.Core = Core;

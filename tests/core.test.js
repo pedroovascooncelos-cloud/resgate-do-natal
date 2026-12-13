@@ -51,8 +51,8 @@ test("applyResult não altera a entrada e reposiciona o erro", () => {
   assert.equal(C.mastery([], {}), 0);
 });
 
-test("roteiro real: 10 cenas, sem nomes de participantes, ids únicos", () => {
-  assert.deepEqual(SCRIPT.scenes.map((s) => s.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+test("roteiro real: cenas 0 a 10, sem nomes de participantes, ids únicos", () => {
+  assert.deepEqual(SCRIPT.scenes.map((s) => s.n), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const povo = SCRIPT.scenes.flatMap((s) => s.items).filter((i) => i.type === "line" && i.who.join() === "povo");
   for (const i of povo) assert.match(i.label, /^Povo( \d)?$/, "povo sem nome próprio");
   const ids = SCRIPT.scenes.flatMap((s) => s.items).filter((i) => i.type === "line").map((i) => i.id);
@@ -68,4 +68,16 @@ test("falas coletivas: povo na abertura, irmãos junto depois", () => {
   for (const text of ["Hã? Como assim?", "É Natal!", "Feliz Natal!"])
     assert.ok(mine.some((u) => u.text === text && u.together), text);
   assert.ok(!mine.some((u) => u.text.startsWith("Um milhão")));
+});
+
+test("cena 1 começa no Nossa, Zara, com a deixa do povo; cena 0 é estudada por último", () => {
+  const mine = C.trainingUnits(SCRIPT, "axel");
+  const first = mine.find((u) => u.scene === 1);
+  assert.match(first.text, /^Nossa, Zara/);
+  assert.equal(first.cue, "A gente nunca consegue água.");
+  assert.equal(first.id, "c1-17.0");
+  const order = C.studyOrder(mine);
+  assert.equal(order[0].id, first.id);
+  assert.equal(order.at(-1).scene, 0);
+  assert.equal(order.length, mine.length);
 });

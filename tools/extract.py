@@ -184,7 +184,22 @@ def extract(path):
             else:
                 cur["segs"].append([kind, text])
 
-    return [finish(sc) for sc in scenes]
+    return split_opening([finish(sc) for sc in scenes])
+
+
+def split_opening(scenes):
+    """Como no ensaio: a fila da água (improviso) é a cena 0 e a cena 1 começa no “Nossa, Zara”.
+
+    Os ids das falas não mudam, para não apagar o progresso de quem já treinou.
+    """
+    one = scenes[0]
+    items = one["items"]
+    k = next(i for i, it in enumerate(items) if it["type"] == "line"
+             and " ".join(t for kind, t in it["segs"] if kind == "say").startswith("Nossa, Zara"))
+    while items[k - 1]["type"] == "music":      # o fundo musical já é da cena 1
+        k -= 1
+    zero = {"n": 0, "title": "A fila da água (improviso)", "items": items[:k]}
+    return [zero, {**one, "items": items[k:], "continues": True}, *scenes[1:]]
 
 
 def finish(scene):
