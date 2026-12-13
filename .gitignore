@@ -1,0 +1,4 @@
+*.pdf
+treino-axel.html
+__pycache__/
+.playwright-mcp/
